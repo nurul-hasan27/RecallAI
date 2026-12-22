@@ -288,7 +288,7 @@ def generate_answer(question: str, sources: list[dict[str, Any]], prior_turns: l
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         return ("GEMINI_API_KEY is not configured. Retrieval completed successfully; add your Gemini API key in backend/.env to enable answer generation.", "not_configured")
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     gemini = genai.Client(api_key=api_key)
     contents: list[types.Content] = []
     if prior_turns:
@@ -296,17 +296,20 @@ def generate_answer(question: str, sources: list[dict[str, Any]], prior_turns: l
             role = "model" if turn["role"] == "assistant" else "user"
             contents.append(types.Content(role=role, parts=[types.Part.from_text(text=turn["content"])]))
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=f"Evidence:\n{context}\n\nQuestion: {question}")]))
-    response = gemini.models.generate_content(
-        model=model,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=QA_SYSTEM_PROMPT,
-            temperature=0.1,
-            max_output_tokens=900,
-        ),
-    )
+    try:
+        response = gemini.models.generate_content(
+            model=model,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=QA_SYSTEM_PROMPT,
+                temperature=0.1,
+                max_output_tokens=900,
+            ),
+        )
+    except Exception as exc:
+        raise HTTPException(502, f"Gemini API error: {exc}")
     answer = response.text or "No answer returned."
-    return answer, "gemini"
+    return answer, f"gemini ({model})"
 
 # ── Root info ────────────────────────────────────────────────────────────────
 @app.get("/")

@@ -4,36 +4,44 @@
 <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white"/>
 <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white"/>
 <img src="https://img.shields.io/badge/ChromaDB-Vector_DB-FF6B35?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Google_Gemini-2.5_Flash-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white"/>
+<img src="https://img.shields.io/badge/Google_Gemini-3.5_Flash--Lite-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white"/>
 <img src="https://img.shields.io/badge/HuggingFace-Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black"/>
 
 # RecallAI — RAG Knowledge Studio
 
 **Grounded Retrieval-Augmented Generation with Live 20-Step Pipeline Tracing**
 
-A fully working, end-to-end RAG system featuring a clean, minimal **Apple-inspired** light/dark interface that lets you upload any document, ask natural language questions, and receive grounded answers powered by the **Google Gemini API** with cited source evidence — all visualized across a live 20-step pipeline.
+A fully working, end-to-end RAG system featuring a clean, minimal **Apple-inspired** light/dark interface that lets you upload any document, ask natural language questions, and receive grounded answers powered by the **Google Gemini API** (`gemini-3.5-flash-lite`) with cited source evidence — all visualized across a live 20-step pipeline.
 
 </div>
 
 ---
 
-## Demo
+## Screenshots & Demo
 
-### Light Mode — Grounded Chat
+### Live Grounded Chat (Gemini + Inline Citations)
 
-![RecallAI Light Mode](doc/project_image.png)
+![RecallAI Grounded Chat](doc/recallai_chat.png)
+
+### Home Screen (Light Mode)
+
+![RecallAI Home Light](doc/recallai_home.png)
+
+### 20-Step Live Pipeline
+
+![RecallAI 20-Step Pipeline](doc/recallai_pipeline.png)
 
 ### Dark Mode
 
-![RecallAI Dark Mode](doc/dark_mode.png)
+![RecallAI Dark Mode](doc/recallai_dark.png)
 
 ### Knowledge Base Manager (`/knowledge.html`)
 
-![RecallAI Knowledge Base](doc/knowledge_base.png)
+![RecallAI Knowledge Base](doc/recallai_knowledge.png)
 
 ### End-to-End Walkthrough Video
 
-[Watch the RecallAI end-to-end demo video (`doc/RAGDemonstrator.webm`)](doc/RAGDemonstrator.webm)
+[Watch the live RecallAI end-to-end demo video (`doc/recallai_demo.webm`)](doc/recallai_demo.webm)
 
 ---
 
@@ -81,7 +89,7 @@ Most AI chat tools hallucinate because they rely purely on model memory. **Recal
 | Embeddings | Google `gemini-embedding-001` or `all-MiniLM-L6-v2` | Dense semantic vectors |
 | Vector Store | ChromaDB (persistent) | Cosine similarity search with HNSW index |
 | Reranking | HuggingFace `cross-encoder/ms-marco-MiniLM-L-6-v2` | Precision scoring of question/chunk pairs |
-| LLM | Google Gemini API (`gemini-2.5-flash` via `google-genai`) | Grounded answer generation strictly from evidence |
+| LLM | Google Gemini API (`gemini-3.5-flash-lite` via `google-genai`) | Grounded answer generation strictly from evidence |
 | History | SQLite | Persistent query history and multi-turn sessions |
 
 ---
@@ -126,26 +134,28 @@ Most AI chat tools hallucinate because they rely purely on model memory. **Recal
 RecallAI/
 ├── backend/
 │   ├── app/
-│   │   └── main.py          # All 20 pipeline steps, FastAPI endpoints
-│   ├── .env.example         # Environment variable template (Gemini)
-│   ├── requirements.txt     # Python dependencies (google-genai)
+│   │   └── main.py              # All 20 pipeline steps, FastAPI endpoints
+│   ├── .env.example             # Environment variable template (Gemini)
+│   ├── requirements.txt         # Python dependencies (google-genai)
 │   └── start.sh
 ├── frontend/
-│   ├── src.js               # Main app — chat, ingest drawer, pipeline, history
-│   ├── knowledge.js         # Knowledge base manager page
-│   ├── index.html           # Main page entry point
-│   ├── knowledge.html       # Knowledge base page entry point
-│   ├── style.css            # Apple-inspired light/dark theme
-│   ├── vite.config.js       # Multi-page Vite build config
-│   ├── .env.example         # Frontend API URL template
+│   ├── src.js                   # Main app — chat, ingest drawer, pipeline, history
+│   ├── knowledge.js             # Knowledge base manager page
+│   ├── index.html               # Main page entry point
+│   ├── knowledge.html           # Knowledge base page entry point
+│   ├── style.css                # Apple-inspired light/dark theme
+│   ├── vite.config.js           # Multi-page Vite build config
+│   ├── .env.example             # Frontend API URL template
 │   └── package.json
 ├── doc/
-│   ├── project_image.png    # Light mode screenshot
-│   ├── dark_mode.png        # Dark mode screenshot
-│   ├── knowledge_base.png   # Knowledge base screenshot
-│   └── RAGDemonstrator.webm # End-to-end demo recording
+│   ├── recallai_chat.png        # Live Gemini chat screenshot with citations
+│   ├── recallai_home.png        # Light mode home screenshot
+│   ├── recallai_pipeline.png    # 20-step pipeline expanded screenshot
+│   ├── recallai_dark.png        # Dark mode screenshot
+│   ├── recallai_knowledge.png   # Knowledge base manager screenshot
+│   └── recallai_demo.webm       # End-to-end live demo recording
 ├── sample_data/
-│   └── checkout_qa_notes.md # Sample document to test with
+│   └── checkout_qa_notes.md     # Sample document to test with
 ├── Dockerfile
 ├── render.yaml
 ├── vercel.json
@@ -178,6 +188,7 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit backend/.env and set:
 #   GEMINI_API_KEY=your_gemini_api_key_here
+#   GEMINI_MODEL=gemini-3.5-flash-lite
 #   EMBEDDING_PROVIDER=gemini   (or keep "huggingface" for local embeddings)
 
 # Start the API server
@@ -202,7 +213,7 @@ Open `http://localhost:5173` in your browser.
 2. Upload `sample_data/checkout_qa_notes.md`
 3. Expand **RAG Pipeline → Show steps** to watch steps 01–10 run live
 4. Ask: *"What are the open release blockers and required gate criteria?"*
-5. Inspect confidence, latency, and expandable source citations
+5. Inspect Gemini's cited response, confidence score, latency, and expandable sources
 
 ---
 
@@ -211,7 +222,7 @@ Open `http://localhost:5173` in your browser.
 | Variable | Default | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | *(required for generation)* | Your Google Gemini API key from [AI Studio](https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model used for answer generation |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model used for answer generation |
 | `EMBEDDING_PROVIDER` | `huggingface` | Set to `gemini` to use Gemini embeddings, or `huggingface` for local embeddings |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Gemini embedding model (used when `EMBEDDING_PROVIDER=gemini`) |
 | `HUGGINGFACE_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Local sentence transformer model |
@@ -256,7 +267,7 @@ Open `http://localhost:5173` in your browser.
 1. Deploy this repo on [Render](https://dashboard.render.com) as a **Web Service** using the included `Dockerfile` (or Blueprint via `render.yaml`).
 2. Set environment variables:
    - `GEMINI_API_KEY` = your Gemini API key
-   - `GEMINI_MODEL` = `gemini-2.5-flash`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
    - `EMBEDDING_PROVIDER` = `gemini` *(recommended on low-RAM hosts to avoid loading local PyTorch models)*
    - `FRONTEND_ORIGIN` = your deployed Vercel URL
 3. Copy the backend URL (e.g. `https://recallai-rag-api.onrender.com`).
@@ -271,7 +282,7 @@ Open `http://localhost:5173` in your browser.
 ## Troubleshooting
 
 **`GEMINI_API_KEY` not configured**
-- Open `backend/.env` and set `GEMINI_API_KEY=AIza...`
+- Open `backend/.env` and set `GEMINI_API_KEY=...`
 - Retrieval still runs without a key — only Gemini generation is skipped
 
 **Switching embedding providers**

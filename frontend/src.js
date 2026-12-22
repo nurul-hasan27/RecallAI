@@ -216,11 +216,13 @@ function renderMarkdown(text = '') {
   return esc(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/^(#{1,3}) (.+)$/gm, (_, h, t) => `<strong class="md-h${h.length}">${t}</strong>`)
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^(#{1,4}) (.+)$/gm, (_, h, t) => `<strong class="md-h${Math.min(h.length, 3)}">${t}</strong>`)
+    .replace(/^[ \t]*[*-] (.+)$/gm, '<li>$1</li>')
     .replace(/(?:<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
-    .replace(/\[(\d+)\]/g, '<span class="cite-badge">$1</span>')
-    .replace(/\n/g, '<br>');
+    .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, '<span class="cite-badge">$1</span>')
+    .replace(/\n/g, '<br>')
+    .replace(/<br>(?=<ul>|<\/ul>|<li>|<strong class="md-h)/g, '')
+    .replace(/(<\/ul>|<\/strong>)<br>/g, '$1');
 }
 
 /* Auto-resize composer textarea */
