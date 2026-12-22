@@ -5,63 +5,52 @@ const API = localStorage.getItem('qa_rag_api') || DEFAULT_API;
 const PAGE_SIZE = 10;
 
 const LOGO_SVG = `
-<svg class="brand-logo" width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="recallGradKb" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#10B981"/>
-      <stop offset="1" stop-color="#06B6D4"/>
-    </linearGradient>
-  </defs>
-  <rect width="48" height="48" rx="14" fill="#0F172A"/>
-  <rect x="1" y="1" width="46" height="46" rx="13" stroke="url(#recallGradKb)" stroke-width="2" stroke-opacity="0.65"/>
-  <path d="M16 17.5C16 15.0147 18.0147 13 20.5 13H27.5C29.9853 13 32 15.0147 32 17.5C32 19.9853 29.9853 22 27.5 22H16V17.5Z" stroke="url(#recallGradKb)" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M16 22V35" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
-  <path d="M23.5 22L31.5 34" stroke="url(#recallGradKb)" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="34" cy="15" r="3" fill="#06B6D4"/>
+<svg class="brand-mark" width="26" height="26" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" rx="12" fill="currentColor"/>
+  <circle cx="24" cy="24" r="10.5" stroke="var(--surface)" stroke-width="3"/>
+  <circle cx="24" cy="24" r="3.6" fill="var(--surface)"/>
 </svg>`;
 
-const TRASH_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
-const SUN_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`;
-const MOON_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-const SEARCH_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+const TRASH_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>`;
+const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>`;
+const SEARCH_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/></svg>`;
 
 const kbState = {
   all: [],
   filtered: [],
   page: 1,
-  theme: document.documentElement.getAttribute('data-theme') || 'dark',
+  theme: document.documentElement.getAttribute('data-theme') || 'light',
 };
 
 document.querySelector('#kb-app').innerHTML = `
-<main class="shell">
-
-  <header class="topbar">
-    <a href="/" class="topbar-left">
+<header class="topnav">
+  <div class="topnav-inner">
+    <a href="/" class="brand">
       ${LOGO_SVG}
-      <div>
-        <div class="brand-title-row">
-          <h1>RecallAI</h1>
-          <span class="brand-tag">Knowledge Base</span>
-        </div>
-        <p>Inspect, filter, and manage indexed vector documents</p>
-      </div>
+      <span>RecallAI</span>
     </a>
-    <div class="topbar-right">
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/" class="nav-link">Chat</a>
+      <a href="/knowledge.html" class="nav-link active">Knowledge Base</a>
+    </nav>
+    <div class="nav-right">
       <div id="health" class="status-pill offline">
         <span class="status-dot"></span>
-        <span>Connecting…</span>
+        <span>Offline</span>
       </div>
-      <a href="/" class="btn-ghost btn-sm">← Back to Studio</a>
-      <button id="themeToggle" class="icon-btn" title="Toggle dark / light theme" aria-label="Toggle theme">
+      <button id="themeToggle" class="icon-btn" title="Switch appearance" aria-label="Switch appearance">
         ${kbState.theme === 'dark' ? SUN_SVG : MOON_SVG}
       </button>
     </div>
-  </header>
+  </div>
+</header>
 
+<main class="shell">
   <section class="kb-page-header">
     <div>
-      <h2 class="kb-page-title">Indexed Documents</h2>
-      <p class="kb-page-sub">Removing a document permanently deletes all of its embedded chunks from ChromaDB.</p>
+      <h1 class="kb-page-title">Knowledge Base</h1>
+      <p class="kb-page-sub">Manage indexed documents and remove chunks from ChromaDB.</p>
     </div>
     <div id="kbSummary" class="kb-summary"></div>
   </section>
@@ -69,12 +58,12 @@ document.querySelector('#kb-app').innerHTML = `
   <div class="kb-toolbar">
     <div class="kb-search-wrap">
       <span class="kb-search-icon">${SEARCH_SVG}</span>
-      <input id="kbSearch" class="kb-search" type="text" placeholder="Search by title, source file, or type…"/>
+      <input id="kbSearch" class="kb-search" type="text" placeholder="Search documents"/>
     </div>
     <select id="kbTypeFilter" class="kb-filter-select">
       <option value="">All types</option>
     </select>
-    <button id="kbRefreshBtn" class="btn-ghost" type="button">↻ Refresh</button>
+    <button id="kbRefreshBtn" class="btn-ghost" type="button">Refresh</button>
   </div>
 
   <div class="kb-table-wrap">
@@ -83,39 +72,37 @@ document.querySelector('#kb-app').innerHTML = `
         <tr>
           <th class="col-num">#</th>
           <th class="col-title sortable" data-col="title">Title <span class="sort-icon">↕</span></th>
-          <th class="col-source">Source file</th>
+          <th class="col-source">Source</th>
           <th class="col-type sortable" data-col="file_type">Type <span class="sort-icon">↕</span></th>
           <th class="col-date sortable" data-col="ingested_at">Ingested <span class="sort-icon">↕</span></th>
           <th class="col-chunks sortable" data-col="chunk_count">Chunks <span class="sort-icon">↕</span></th>
-          <th class="col-action">Action</th>
+          <th class="col-action"></th>
         </tr>
       </thead>
       <tbody id="kbTbody"></tbody>
     </table>
     <div id="kbEmpty" class="kb-empty hidden">No documents found.</div>
-    <div id="kbLoading" class="kb-loading">Loading documents…</div>
+    <div id="kbLoading" class="kb-loading">Loading…</div>
   </div>
 
   <div class="kb-pagination" id="kbPagination"></div>
 
-  <footer><strong>RecallAI</strong> · Vector Store Management · ChromaDB</footer>
+  <footer>RecallAI · ChromaDB Vector Store</footer>
 </main>
 
 <div id="kbConfirm" class="kbc-overlay hidden">
   <div class="kbc-box">
-    <div class="kbc-icon">${TRASH_SVG}</div>
     <div class="kbc-title" id="kbConfirmTitle"></div>
     <div class="kbc-msg" id="kbConfirmMsg"></div>
     <div class="kbc-actions">
       <button id="kbConfirmCancel" class="kbc-btn-cancel" type="button">Cancel</button>
-      <button id="kbConfirmOk" class="kbc-btn-ok" type="button">${TRASH_SVG}<span>Delete</span></button>
+      <button id="kbConfirmOk" class="kbc-btn-ok" type="button">Delete</button>
     </div>
   </div>
 </div>
 
 <div id="kbToast" class="kb-toast hidden"></div>`;
 
-/* ── Theme Toggle ── */
 document.querySelector('#themeToggle').onclick = () => {
   kbState.theme = kbState.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', kbState.theme);
@@ -123,7 +110,6 @@ document.querySelector('#themeToggle').onclick = () => {
   document.querySelector('#themeToggle').innerHTML = kbState.theme === 'dark' ? SUN_SVG : MOON_SVG;
 };
 
-/* ── Utilities ── */
 async function api(path, options = {}) {
   const r = await fetch(`${API}${path}`, options);
   const data = await r.json();
@@ -134,7 +120,6 @@ function esc(s = '') {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/* ── Filtering & Sorting ── */
 let sortCol = 'ingested_at', sortDir = -1;
 
 function applyFilterAndSort() {
@@ -178,11 +163,11 @@ function render() {
       <td class="col-num td-muted">${start + i + 1}</td>
       <td class="col-title"><span class="td-title">${esc(d.title)}</span></td>
       <td class="col-source"><span class="td-source" title="${esc(d.source)}">${esc(d.source)}</span></td>
-      <td class="col-type"><span class="type-badge type-${esc(d.file_type)}">${esc(d.file_type)}</span></td>
+      <td class="col-type"><span class="type-badge">${esc(d.file_type)}</span></td>
       <td class="col-date td-date">${esc((d.ingested_at || '').replace('T', ' ').replace('Z', ''))}</td>
       <td class="col-chunks"><span class="chunk-badge">${d.chunk_count}</span></td>
       <td class="col-action">
-        <button class="btn-delete" type="button" title="Delete document"
+        <button class="btn-delete" type="button" title="Delete"
           data-docid="${esc(d.doc_id)}"
           data-source="${esc(d.source)}"
           data-chunks="${d.chunk_count}">
@@ -199,7 +184,7 @@ function renderPagination(totalPages) {
   const pg = document.querySelector('#kbPagination');
   if (totalPages <= 1) { pg.innerHTML = ''; return; }
   const cur = kbState.page;
-  let html = `<button class="pg-btn" type="button" data-p="${cur - 1}" ${cur === 1 ? 'disabled' : ''}>‹ Prev</button>`;
+  let html = `<button class="pg-btn" type="button" data-p="${cur - 1}" ${cur === 1 ? 'disabled' : ''}>Prev</button>`;
   for (let p = 1; p <= totalPages; p++) {
     if (p === 1 || p === totalPages || Math.abs(p - cur) <= 1) {
       html += `<button class="pg-btn ${p === cur ? 'pg-active' : ''}" type="button" data-p="${p}">${p}</button>`;
@@ -207,7 +192,7 @@ function renderPagination(totalPages) {
       html += `<span class="pg-ellipsis">…</span>`;
     }
   }
-  html += `<button class="pg-btn" type="button" data-p="${cur + 1}" ${cur === totalPages ? 'disabled' : ''}>Next ›</button>`;
+  html += `<button class="pg-btn" type="button" data-p="${cur + 1}" ${cur === totalPages ? 'disabled' : ''}>Next</button>`;
   html += `<span class="pg-info">${(cur - 1) * PAGE_SIZE + 1}–${Math.min(cur * PAGE_SIZE, kbState.filtered.length)} of ${kbState.filtered.length}</span>`;
   pg.innerHTML = html;
 }
@@ -241,13 +226,13 @@ async function loadDocs() {
     populateTypeFilter();
     applyFilterAndSort();
     pill.className = 'status-pill';
-    pill.innerHTML = `<span class="status-dot"></span><span>Online · ${health.documents} chunks</span>`;
+    pill.innerHTML = `<span class="status-dot"></span><span>${health.documents} chunks</span>`;
   } catch (e) {
     document.querySelector('#kbLoading').classList.add('hidden');
-    document.querySelector('#kbEmpty').textContent = 'Error: ' + e.message;
+    document.querySelector('#kbEmpty').textContent = e.message;
     document.querySelector('#kbEmpty').classList.remove('hidden');
     pill.className = 'status-pill offline';
-    pill.innerHTML = `<span class="status-dot"></span><span>Backend offline</span>`;
+    pill.innerHTML = `<span class="status-dot"></span><span>Offline</span>`;
   }
 }
 
@@ -290,12 +275,12 @@ function showConfirm({ title, message, onConfirm }) {
   document.querySelector('#kbConfirmCancel').onclick = () => cleanup();
 }
 
-function showToast(message, type = 'error') {
+function showToast(message, type = 'success') {
   const t = document.querySelector('#kbToast');
   t.textContent = message;
-  t.className = `kb-toast kb-toast-${type}`;
+  t.className = `kb-toast${type === 'error' ? ' kb-toast-error' : ''}`;
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => t.classList.add('hidden'), 3400);
+  showToast._timer = setTimeout(() => t.classList.add('hidden'), 3000);
 }
 
 document.querySelector('#kbTbody').addEventListener('click', async e => {
@@ -303,21 +288,19 @@ document.querySelector('#kbTbody').addEventListener('click', async e => {
   if (!btn) return;
   const { docid, source, chunks } = btn.dataset;
   showConfirm({
-    title: 'Delete document',
-    message: `Delete all ${chunks} chunk(s) from "${source}"? This cannot be undone.`,
+    title: 'Delete document?',
+    message: `All ${chunks} chunk(s) from "${source}" will be permanently removed.`,
     onConfirm: async () => {
       btn.disabled = true;
-      btn.textContent = '…';
       try {
         await api(`/documents/${encodeURIComponent(docid)}`, { method: 'DELETE' });
         kbState.all = kbState.all.filter(d => d.doc_id !== docid);
         populateTypeFilter();
         applyFilterAndSort();
-        showToast(`Deleted "${source}"`, 'success');
+        showToast(`Deleted "${source}"`);
       } catch (err) {
         btn.disabled = false;
-        btn.innerHTML = TRASH_SVG;
-        showToast('Delete failed: ' + err.message, 'error');
+        showToast(err.message, 'error');
       }
     },
   });

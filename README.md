@@ -11,7 +11,7 @@
 
 **Grounded Retrieval-Augmented Generation with Live 20-Step Pipeline Tracing**
 
-A fully working, end-to-end RAG system featuring an **Obsidian Emerald** dark/light studio UI that lets you upload any document, ask natural language questions, and receive grounded answers with cited source evidence — all visualized across a live 20-step pipeline.
+A fully working, end-to-end RAG system featuring a clean, minimal **Apple-inspired** light/dark interface that lets you upload any document, ask natural language questions, and receive grounded answers with cited source evidence — all visualized across a live 20-step pipeline.
 
 </div>
 
