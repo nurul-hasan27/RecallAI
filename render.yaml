@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: recallai-rag-api
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: RERANK_ENABLED
+        value: "true"
