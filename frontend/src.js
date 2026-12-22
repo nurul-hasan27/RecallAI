@@ -74,7 +74,7 @@ app.innerHTML = `
     </div>
     <div class="metric-item">
       <div class="metric-label">Embeddings</div>
-      <div class="metric-value metric-value-sm">all-MiniLM-L6-v2</div>
+      <div class="metric-value metric-value-sm" id="metricProvider">MiniLM-L6-v2</div>
     </div>
     <div class="metric-item">
       <div class="metric-label">Vector Store</div>
@@ -158,7 +158,7 @@ app.innerHTML = `
 
   </div>
 
-  <footer>RecallAI · FastAPI · ChromaDB · Sentence Transformers · OpenAI</footer>
+  <footer>RecallAI · FastAPI · ChromaDB · Google Gemini API</footer>
 </main>
 
 <!-- History Sheet -->
@@ -282,6 +282,10 @@ async function refresh() {
     pill.className = 'status-pill';
     pill.innerHTML = `<span class="status-dot"></span><span>${files} file${files !== 1 ? 's' : ''}</span>`;
     document.querySelector('#metricDocs').textContent = files;
+    const provEl = document.querySelector('#metricProvider');
+    if (provEl && health.embedding_provider) {
+      provEl.textContent = health.embedding_provider === 'gemini' ? 'Gemini Embeddings' : 'all-MiniLM-L6-v2';
+    }
     document.querySelector('#metricHelpful').textContent =
       metrics.helpful_rate == null ? '—' : `${Math.round(metrics.helpful_rate * 100)}%`;
     renderScopeList();

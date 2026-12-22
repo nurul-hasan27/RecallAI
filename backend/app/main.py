@@ -23,14 +23,17 @@ from sentence_transformers import CrossEncoder, SentenceTransformer
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from bs4 import BeautifulSoup
 from docx import Document
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 PERSIST_DIR = Path(os.getenv("CHROMA_PERSIST_DIRECTORY", str(BASE_DIR / "data" / "chroma")))
 PERSIST_DIR.mkdir(parents=True, exist_ok=True)
-COLLECTION_NAME = os.getenv("CHROMA_COLLECTION", "qa_knowledge_base")
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "huggingface").lower()
+_base_collection = os.getenv("CHROMA_COLLECTION", "qa_knowledge_base")
+COLLECTION_NAME = f"{_base_collection}_gemini" if EMBEDDING_PROVIDER == "gemini" else _base_collection
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "700"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "120"))
 TOP_K = int(os.getenv("TOP_K", "5"))
@@ -130,7 +133,7 @@ STEPS = [
     (14, "Re-ranking", "Optionally score question/chunk pairs with a cross-encoder."),
     (15, "Context assembly", "Combine top chunks, the question, and source labels into context."),
     (16, "Prompt creation", "Apply grounded-answer instructions and QA response constraints."),
-    (17, "LLM generation", "Generate an answer using OpenAI, with a safe fallback when unavailable."),
+    (17, "LLM generation", "Generate an answer using Google Gemini, with a safe fallback when unavailable."),
     (18, "Response", "Return answer, confidence, latency, and structured QA observations."),
     (19, "Sources / citations", "Expose the exact source chunks used for the answer."),
     (20, "Feedback & improvement", "Capture helpfulness, missing evidence, and follow-up improvement data."),
@@ -155,6 +158,29 @@ class TextIngestRequest(BaseModel):
     text: str = Field(min_length=10)
     source: str = "manual-test-note.txt"
     title: str = "Manual test note"
+
+
+def _gemini_client() -> genai.Client:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(400, "GEMINI_API_KEY is not configured in backend/.env.")
+    return genai.Client(api_key=api_key)
+
+
+def embed_texts(texts: list[str]) -> list[list[float]]:
+    if EMBEDDING_PROVIDER == "gemini" and os.getenv("GEMINI_API_KEY"):
+        client_ai = _gemini_client()
+        model = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+        resp = client_ai.models.embed_content(model=model, contents=texts)
+        vectors: list[list[float]] = []
+        for emb in resp.embeddings:
+            arr = np.array(emb.values, dtype=np.float32)
+            norm = np.linalg.norm(arr)
+            if norm > 0:
+                arr = arr / norm
+            vectors.append(arr.tolist())
+        return vectors
+    return embedding_model().encode(texts, normalize_embeddings=True).tolist()
 
 
 def embedding_model() -> SentenceTransformer:
@@ -198,7 +224,7 @@ def ingest_text(text: str, source: str, title: str, extra: dict[str, Any] | None
     chunks = splitter.split_text(normalized)
     if not chunks:
         raise HTTPException(400, "No readable text was found")
-    vectors = embedding_model().encode(chunks, normalize_embeddings=True).tolist()
+    vectors = embed_texts(chunks)
     ids, documents, metadatas = [], [], []
     doc_id = hashlib.sha1(f"{source}:{title}".encode()).hexdigest()[:16]
     for i, chunk in enumerate(chunks):
@@ -216,7 +242,7 @@ def retrieve(question: str, top_k: int, rerank: bool, doc_ids: list[str] | None 
     started = time.perf_counter()
     if collection.count() == 0:
         return [], 0.0
-    qvec = embedding_model().encode([question], normalize_embeddings=True).tolist()[0]
+    qvec = embed_texts([question])[0]
     where = {"doc_id": {"$in": doc_ids}} if doc_ids else None
     # count available chunks in scope to avoid n_results > available error
     if where:
@@ -254,24 +280,33 @@ Rules:
 
 
 # ── Steps 15–17: Context assembly → Prompt creation → LLM generation ─────────
-# Assembles evidence context, builds grounded prompt, calls OpenAI to generate answer
+# Assembles evidence context, builds grounded prompt, calls Google Gemini to generate answer
 NOT_IN_KB = "This answer is not available in the knowledge base."
 
 def generate_answer(question: str, sources: list[dict[str, Any]], prior_turns: list[dict[str, str]] | None = None) -> tuple[str, str]:
     context = "\n\n".join(f"[{i+1}] (source: {s['metadata'].get('title', s['metadata'].get('source'))})\n{s['text']}" for i, s in enumerate(sources))
-    if not os.getenv("OPENAI_API_KEY"):
-        return ("OPENAI_API_KEY is not configured. Retrieval completed successfully; use the cited evidence below to inspect the answer path.", "not_configured")
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-    kwargs: dict[str, Any] = {"api_key": os.getenv("OPENAI_API_KEY")}
-    if os.getenv("OPENAI_BASE_URL"): kwargs["base_url"] = os.getenv("OPENAI_BASE_URL")
-    llm = OpenAI(**kwargs)
-    messages: list[dict[str, str]] = [{"role": "system", "content": QA_SYSTEM_PROMPT}]
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return ("GEMINI_API_KEY is not configured. Retrieval completed successfully; add your Gemini API key in backend/.env to enable answer generation.", "not_configured")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini = genai.Client(api_key=api_key)
+    contents: list[types.Content] = []
     if prior_turns:
-        messages.extend(prior_turns)
-    messages.append({"role": "user", "content": f"Evidence:\n{context}\n\nQuestion: {question}"})
-    response = llm.chat.completions.create(model=model, messages=messages, temperature=0.1, max_tokens=900)
-    answer = response.choices[0].message.content or "No answer returned."
-    return answer, "openai"
+        for turn in prior_turns:
+            role = "model" if turn["role"] == "assistant" else "user"
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=turn["content"])]))
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=f"Evidence:\n{context}\n\nQuestion: {question}")]))
+    response = gemini.models.generate_content(
+        model=model,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=QA_SYSTEM_PROMPT,
+            temperature=0.1,
+            max_output_tokens=900,
+        ),
+    )
+    answer = response.text or "No answer returned."
+    return answer, "gemini"
 
 # ── Root info ────────────────────────────────────────────────────────────────
 @app.get("/")
@@ -355,7 +390,7 @@ async def ingest_file_stream(file: UploadFile = File(...)):
 
         yield event(7, "active", "Generating embeddings…")
         try:
-            vectors = embedding_model().encode(chunks, normalize_embeddings=True).tolist()
+            vectors = embed_texts(chunks)
         except Exception as exc:
             yield event(7, "error", str(exc)); return
         yield event(7, "done", f"{len(vectors)} vectors generated")

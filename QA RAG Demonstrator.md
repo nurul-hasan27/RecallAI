@@ -11,7 +11,7 @@ This repository is a complete, separately runnable demonstration of the 20-step 
 | Chunking | LangChain `RecursiveCharacterTextSplitter` | Context-preserving overlapping chunks |
 | Embeddings | Hugging Face Sentence Transformers | Local semantic vectors using `all-MiniLM-L6-v2` by default |
 | Vector database | ChromaDB | Persistent documents, embeddings, metadata, and similarity search |
-| LLM | OpenAI-compatible Chat Completions | Grounded answer generation; configurable model and base URL |
+| LLM | Google Gemini API (`google-genai`) | Grounded answer generation using `gemini-2.5-flash` |
 | Optional reranking | Hugging Face CrossEncoder | Question/chunk pair scoring after initial vector retrieval |
 
 ## The 20 steps
@@ -33,7 +33,7 @@ This repository is a complete, separately runnable demonstration of the 20-step 
 | 14 | Re-ranking | Optional cross-encoder, enabled in the UI by default |
 | 15 | Context assembly | Top chunks are labeled and assembled as evidence |
 | 16 | Prompt creation | Grounded QA prompt with citation constraints |
-| 17 | LLM generation | OpenAI model generates from evidence only |
+| 17 | LLM generation | Google Gemini generates from evidence only |
 | 18 | Response | Answer, provider, confidence estimate, and latency |
 | 19 | Sources and citations | Exact source chunks are shown as numbered evidence |
 | 20 | Feedback and improvement | Helpful/not-helpful feedback is captured by the API |
@@ -47,8 +47,8 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env .env
-# Edit .env and set OPENAI_API_KEY=...
+cp .env.example .env
+# Edit .env and set GEMINI_API_KEY=...
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -78,10 +78,10 @@ The UI will show the retrieved chunks, citation numbers, confidence estimate, an
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPENAI_API_KEY` | empty | Required for live OpenAI generation |
-| `OPENAI_BASE_URL` | empty | Optional OpenAI-compatible endpoint |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Generation model |
-| `EMBEDDING_PROVIDER` | `huggingface` | Provider label for the local embedding path |
+| `GEMINI_API_KEY` | empty | Required for live Google Gemini generation |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini generation model |
+| `EMBEDDING_PROVIDER` | `huggingface` | Set to `gemini` for Gemini embeddings or `huggingface` for local |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Gemini embedding model |
 | `HUGGINGFACE_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
 | `CHROMA_PERSIST_DIRECTORY` | `./data/chroma` | Persistent vector database path |
 | `CHUNK_SIZE` | `700` | Target chunk size |
@@ -113,4 +113,4 @@ This demo keeps feedback in memory and uses a local persistent Chroma directory.
 
 ## Troubleshooting
 
-If the frontend reports that the backend is offline, confirm that FastAPI is running on port 8000 and that the browser is opening the Vite frontend on port 5173. If the answer says that the key is not configured, copy `.env.example` to `.env` and set `OPENAI_API_KEY`. If model download is slow, disable reranking and allow the embedding model to finish its first download. If Chroma data must be reset, stop the backend and remove `backend/data/chroma` before restarting.
+If the frontend reports that the backend is offline, confirm that FastAPI is running on port 8000 and that the browser is opening the Vite frontend on port 5173. If the answer says that the key is not configured, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. If model download is slow, disable reranking and allow the embedding model to finish its first download. If Chroma data must be reset, stop the backend and remove `backend/data/chroma` before restarting.
